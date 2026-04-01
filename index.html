@@ -336,6 +336,7 @@
     .supp-card:nth-child(6) { animation-delay: 0.6s; }
     .supp-card:nth-child(7) { animation-delay: 0.65s; }
     .supp-card:nth-child(8) { animation-delay: 0.7s; }
+    .supp-card:nth-child(9) { animation-delay: 0.75s; }
 
     .supp-card:hover { border-color: rgba(255,255,255,0.14); }
 
@@ -562,6 +563,10 @@
         <span class="dose-pill">1 Kap.</span>
       </div>
       <div class="supplement-row">
+        <div class="supp-name">Omega-3 Fischöl<small>1.500mg EPA · 750mg DHA</small></div>
+        <span class="dose-pill">3 Kap.</span>
+      </div>
+      <div class="supplement-row">
         <div class="supp-name">Cardio Protection<small>Gefäßschutz</small></div>
         <span class="dose-pill">2 Kap.</span>
       </div>
@@ -576,7 +581,7 @@
 
       <div class="schedule-total">
         <span>Gesamt</span>
-        <span>8 Kapseln</span>
+        <span>11 Kapseln</span>
       </div>
     </div>
 
@@ -713,7 +718,44 @@
       </div>
     </div>
 
-    <!-- 3. CARDIO PROTECTION -->
+    <!-- 3. OMEGA-3 -->
+    <div class="supp-card" onclick="toggle(this)">
+      <div class="supp-card-header">
+        <div class="supp-icon" style="background:rgba(60,140,200,0.12);">🐟</div>
+        <div class="supp-card-meta">
+          <div class="supp-card-title">Omega-3 Fischöl</div>
+          <div class="supp-card-tagline">EPA + DHA · Herz · Gehirn · Entzündungshemmung</div>
+          <div class="supp-card-tags">
+            <span class="tag tag-morning">Morgens · 3 Kapseln</span>
+          </div>
+        </div>
+        <div class="supp-chevron">▾</div>
+      </div>
+      <div class="supp-card-body">
+        <div class="supp-card-inner">
+          <div class="info-block">
+            <h4>Wirkung</h4>
+            <p>EPA und DHA sind essenzielle Fettsäuren — der Körper kann sie nicht selbst herstellen. EPA wirkt stark entzündungshemmend über die Produktion von Resolvinen und Protectinen. DHA macht 40% der Fettsäuren im Gehirn aus und ist entscheidend für Zellmembranflexibilität, Konzentration und Stimmung. Bei seltenem Fischkonsum ist Supplementierung eine der wirkungsvollsten Maßnahmen überhaupt. Synergiert stark mit Curcumin und OPC — alle drei hemmen Entzündungen über unterschiedliche Wege.</p>
+            <div class="evidence-bar">
+              <div class="evidence-bar-label"><span>Evidenzqualität</span><span>Sehr hoch (40.000+ Studien)</span></div>
+              <div class="evidence-bar-track"><div class="evidence-bar-fill" style="width:93%"></div></div>
+            </div>
+          </div>
+          <div class="info-block">
+            <h4>Wirkstoffe (3 Kap. / Tag)</h4>
+            <ul class="ingredient-list">
+              <li><span>Fischöl gesamt</span><span>3.000 mg</span></li>
+              <li><span>Omega-3 gesamt</span><span>2.250 mg</span></li>
+              <li><span>EPA</span><span>1.500 mg ✓</span></li>
+              <li><span>DHA</span><span>750 mg ✓</span></li>
+            </ul>
+            <p style="font-size:12px;color:var(--text-dim);margin-top:10px;">✓ Optimal für allgemeine Gesundheit + Entzündung. Studiendosis: 1.000–2.000mg EPA+DHA — dieser Stack liegt mit 2.250mg leicht darüber, aber sicher.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. CARDIO PROTECTION -->
     <div class="supp-card" onclick="toggle(this)">
       <div class="supp-card-header">
         <div class="supp-icon" style="background:rgba(224,80,80,0.12);">❤️</div>
@@ -755,7 +797,7 @@
       </div>
     </div>
 
-    <!-- 4. CURCUMIN -->
+    <!-- 5. CURCUMIN -->
     <div class="supp-card" onclick="toggle(this)">
       <div class="supp-card-header">
         <div class="supp-icon" style="background:rgba(255,160,50,0.12);">🌿</div>
@@ -793,7 +835,7 @@
       </div>
     </div>
 
-    <!-- 5. VITAMIN D + K2 -->
+    <!-- 6. VITAMIN D + K2 -->
     <div class="supp-card" onclick="toggle(this)">
       <div class="supp-card-header">
         <div class="supp-icon" style="background:rgba(255,200,50,0.12);">☀</div>
@@ -829,7 +871,7 @@
       </div>
     </div>
 
-    <!-- 6. ASHWAGANDHA -->
+    <!-- 7. ASHWAGANDHA -->
     <div class="supp-card" onclick="toggle(this)">
       <div class="supp-card-header">
         <div class="supp-icon" style="background:rgba(126,184,164,0.12);">🧘</div>
@@ -864,7 +906,7 @@
       </div>
     </div>
 
-    <!-- 7. MAGNESIUM BISGLYCINAT -->
+    <!-- 8. MAGNESIUM BISGLYCINAT -->
     <div class="supp-card" onclick="toggle(this)">
       <div class="supp-card-header">
         <div class="supp-icon" style="background:rgba(100,150,220,0.12);">💤</div>
@@ -900,7 +942,7 @@
       </div>
     </div>
 
-    <!-- 8. SLEEP & RECOVERY -->
+    <!-- 9. SLEEP & RECOVERY -->
     <div class="supp-card" onclick="toggle(this)">
       <div class="supp-card-header">
         <div class="supp-icon" style="background:rgba(126,184,164,0.12);">🌙</div>
@@ -948,6 +990,10 @@
       <p style="font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--evening);margin-bottom:16px;">✓ Positive Synergien</p>
       <div style="display:flex;flex-direction:column;gap:12px;">
         <div style="font-size:13px;color:var(--text-muted);line-height:1.5;"><span style="color:var(--text);font-weight:500;">Bromelain + Curcumin</span><br>Bromelain steigert Curcumin-Resorption signifikant</div>
+        <div style="font-size:13px;color:var(--text-muted);line-height:1.5;">
+          <span style="color:var(--text);font-weight:500;">Omega-3 + Curcumin + OPC</span><br>
+          Drei unabhängige Entzündungswege — stärkste Kombination im Stack
+        </div>
         <div style="font-size:13px;color:var(--text-muted);line-height:1.5;"><span style="color:var(--text);font-weight:500;">Vitamin C + OPC</span><br>Gegenseitige antioxidative Regeneration</div>
         <div style="font-size:13px;color:var(--text-muted);line-height:1.5;"><span style="color:var(--text);font-weight:500;">Rhodiola (morgens) + Ashwagandha (abends)</span><br>Komplementäre Adaptogene – aktivierend / beruhigend</div>
         <div style="font-size:13px;color:var(--text-muted);line-height:1.5;"><span style="color:var(--text);font-weight:500;">Vitamin D + K2</span><br>K2 dirigiert Calcium zu Knochen statt Arterien</div>
