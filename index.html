@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supplement Stack – Lukas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d0f0e;
+      --surface: #151918;
+      --surface2: #1c201f;
+      --border: rgba(255,255,255,0.07);
+      --morning: #e8c547;
+      --morning-soft: rgba(232,197,71,0.12);
+      --morning-mid: rgba(232,197,71,0.25);
+      --evening: #7eb8a4;
+      --evening-soft: rgba(126,184,164,0.12);
+      --evening-mid: rgba(126,184,164,0.25);
+      --warn: #e07b54;
+      --warn-soft: rgba(224,123,84,0.12);
+      --text: #e8e6e1;
+      --text-muted: #7a8480;
+      --text-dim: #4a5450;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      padding: 48px 24px 80px;
+    }
+
+    /* NOISE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* HEADER */
+    header {
+      margin-bottom: 64px;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .header-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(36px, 6vw, 60px);
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+    }
+
+    h1 span {
+      background: linear-gradient(135deg, var(--morning) 0%, var(--evening) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      margin-top: 16px;
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-width: 520px;
+    }
+
+    /* SECTION TITLES */
+    .section-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 20px;
+    }
+
+    /* SCHEDULE GRID */
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 80px;
+      animation: fadeUp 0.6s ease 0.1s both;
+    }
+
+    @media (max-width: 600px) {
+      .schedule-grid { grid-template-columns: 1fr; }
+    }
+
+    .schedule-card {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 32px;
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .schedule-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+    }
+
+    .schedule-card.morning::before { background: linear-gradient(90deg, var(--morning), transparent); }
+    .schedule-card.evening::before { background: linear-gradient(90deg, var(--evening), transparent); }
+
+    .schedule-card.morning { border-color: rgba(232,197,71,0.15); }
+    .schedule-card.evening { border-color: rgba(126,184,164,0.15); }
+
+    .time-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .morning .time-badge {
+      background: var(--morning-soft);
+      color: var(--morning);
+      border: 1px solid rgba(232,197,71,0.2);
+    }
+
+    .evening .time-badge {
+      background: var(--evening-soft);
+      color: var(--evening);
+      border: 1px solid rgba(126,184,164,0.2);
+    }
+
+    .time-icon { font-size: 13px; }
+
+    .schedule-context {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .supplement-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .supplement-row:last-child { border-bottom: none; }
+
+    .supp-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .supp-name small {
+      display: block;
+      font-size: 11px;
+      font-weight: 300;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .dose-pill {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .morning .dose-pill {
+      background: var(--morning-soft);
+      color: var(--morning);
+    }
+
+    .evening .dose-pill {
+      background: var(--evening-soft);
+      color: var(--evening);
+    }
+
+    .warn-pill {
+      background: var(--warn-soft) !important;
+      color: var(--warn) !important;
+    }
+
+    .schedule-total {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .schedule-total span:first-child {
+      font-family: 'Syne', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .schedule-total span:last-child {
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .morning .schedule-total span:last-child { color: var(--morning); }
+    .evening .schedule-total span:last-child { color: var(--evening); }
+
+    /* WARN BANNER */
+    .warn-banner {
+      background: var(--warn-soft);
+      border: 1px solid rgba(224,123,84,0.25);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 80px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      animation: fadeUp 0.6s ease 0.2s both;
+    }
+
+    .warn-icon {
+      font-size: 18px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .warn-content h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--warn);
+      margin-bottom: 8px;
+      letter-spacing: 0.05em;
+    }
+
+    .warn-content ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .warn-content li {
+      font-size: 13px;
+      color: rgba(224,123,84,0.8);
+      padding-left: 12px;
+      position: relative;
+    }
+
+    .warn-content li::before {
+      content: '—';
+      position: absolute;
+      left: 0;
+      color: var(--warn);
+      opacity: 0.5;
+    }
+
+    /* SUPPLEMENT CARDS */
+    .supplements-header {
+      margin-bottom: 24px;
+      animation: fadeUp 0.6s ease 0.3s both;
+    }
+
+    .supplements-header h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .supplement-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .supp-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .supp-card:nth-child(1) { animation-delay: 0.35s; }
+    .supp-card:nth-child(2) { animation-delay: 0.4s; }
+    .supp-card:nth-child(3) { animation-delay: 0.45s; }
+    .supp-card:nth-child(4) { animation-delay: 0.5s; }
+    .supp-card:nth-child(5) { animation-delay: 0.55s; }
+    .supp-card:nth-child(6) { animation-delay: 0.6s; }
+    .supp-card:nth-child(7) { animation-delay: 0.65s; }
+    .supp-card:nth-child(8) { animation-delay: 0.7s; }
+
+    .supp-card:hover { border-color: rgba(255,255,255,0.14); }
+
+    .supp-card-header {
+      padding: 24px 28px;
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .supp-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .supp-card-meta {
+      flex: 1;
+    }
+
+    .supp-card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      letter-spacing: -0.01em;
+    }
+
+    .supp-card-tagline {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .supp-card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .tag {
+      font-size: 10px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+
+    .tag-morning { background: var(--morning-soft); color: var(--morning); }
+    .tag-evening { background: var(--evening-soft); color: var(--evening); }
+    .tag-warn { background: var(--warn-soft); color: var(--warn); }
+
+    .supp-chevron {
+      color: var(--text-dim);
+      font-size: 12px;
+      transition: transform 0.3s;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .supp-card.open .supp-chevron { transform: rotate(180deg); }
+
+    .supp-card-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .supp-card.open .supp-card-body {
+      max-height: 600px;
+    }
+
+    .supp-card-inner {
+      padding: 0 28px 28px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      border-top: 1px solid var(--border);
+      padding-top: 24px;
+    }
+
+    @media (max-width: 600px) {
+      .supp-card-inner { grid-template-columns: 1fr; }
+    }
+
+    .info-block h4 {
+      font-family: 'Syne', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 10px;
+    }
+
+    .info-block p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .ingredient-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ingredient-list li {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      background: var(--surface2);
+      border-radius: 8px;
+    }
+
+    .ingredient-list li span:first-child { color: var(--text); font-weight: 400; }
+    .ingredient-list li span:last-child {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .evidence-bar {
+      margin-top: 10px;
+    }
+
+    .evidence-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+
+    .evidence-bar-track {
+      height: 4px;
+      background: var(--surface2);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .evidence-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--morning), var(--evening));
+    }
+
+    /* FOOTER */
+    footer {
+      margin-top: 80px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      animation: fadeUp 0.6s ease 0.8s both;
+    }
+
+    footer p {
+      font-size: 12px;
+      color: var(--text-dim);
+      line-height: 1.7;
+    }
+
+    footer strong {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* DIVIDER */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 60px 0;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <p class="header-label">Supplement Stack · Persönlicher Plan</p>
+    <h1>Dein täglicher<br /><span>Protokoll.</span></h1>
+    <p class="subtitle">Basierend auf Wirkstoffanalyse & Dosierungsoptimierung. Angepasst um Überdosierungen zu vermeiden.</p>
+  </header>
+
+  <!-- EINNAHMEPLAN -->
+  <p class="section-label">Einnahmeplan</p>
+
+  <div class="schedule-grid">
+
+    <!-- MORGENS -->
+    <div class="schedule-card morning">
+      <div class="time-badge">
+        <span class="time-icon">☀</span> Morgens
+      </div>
+      <p class="schedule-context">Mit dem Frühstück · mit Fett essen für fettlösliche Vitamine</p>
+
+      <div class="supplement-row">
+        <div class="supp-name">All In One<small>Multivitamin-Komplex</small></div>
+        <span class="dose-pill">3 Kap.</span>
+      </div>
+      <div class="supplement-row">
+        <div class="supp-name">OPC<small>Traubenkernextrakt</small></div>
+        <span class="dose-pill">1 Kap.</span>
+      </div>
+      <div class="supplement-row">
+        <div class="supp-name">Cardio Protection<small>Gefäßschutz</small></div>
+        <span class="dose-pill">2 Kap.</span>
+      </div>
+      <div class="supplement-row">
+        <div class="supp-name">Curcumin NovaSol®<small>Entzündungshemmung</small></div>
+        <span class="dose-pill">1 Kap.</span>
+      </div>
+      <div class="supplement-row">
+        <div class="supp-name">Vitamin D + K2<small>⚠ Jeden zweiten Tag</small></div>
+        <span class="dose-pill warn-pill">1 Kap. ↺</span>
+      </div>
+
+      <div class="schedule-total">
+        <span>Gesamt</span>
+        <span>8 Kapseln</span>
+      </div>
+    </div>
+
+    <!-- ABENDS -->
+    <div class="schedule-card evening">
+      <div class="time-badge">
+        <span class="time-icon">☽</span> Abends
+      </div>
+      <p class="schedule-context">Mit dem Abendessen oder 1–2h vor dem Schlafen</p>
+
+      <div class="supplement-row">
+        <div class="supp-name">Cardio Protection<small>Restdosis</small></div>
+        <span class="dose-pill">1 Kap.</span>
+      </div>
+      <div class="supplement-row">
+        <div class="supp-name">Ashwagandha KSM-66®<small>Stressreduktion & Schlaf</small></div>
+        <span class="dose-pill">1 Kap.</span>
+      </div>
+      <div class="supplement-row">
+        <div class="supp-name">Magnesium Bisglycinat<small>Muskelentspannung</small></div>
+        <span class="dose-pill">1 Kap.</span>
+      </div>
+      <div class="supplement-row">
+        <div class="supp-name">Sleep & Recovery<small>Schlafunterstützung</small></div>
+        <span class="dose-pill">2 Kap.</span>
+      </div>
+
+      <div class="schedule-total">
+        <span>Gesamt</span>
+        <span>5 Kapseln</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- WARN BANNER -->
+  <div class="warn-banner">
+    <div class="warn-icon">⚠</div>
+    <div class="warn-content">
+      <h3>Angepasste Dosierungen · Wichtige Hinweise</h3>
+      <ul>
+        <li>D+K2 nur jeden zweiten Tag – 140μg täglich überschreitet den EU-Grenzwert (100μg)</li>
+        <li>Magnesium Bisglycinat auf 1 Kapsel reduziert – kombiniert mit Sleep & Recovery sonst 700mg supplemental</li>
+        <li>Vitamin C Pulver weggelassen – All In One + Curcumin decken bereits 640mg ab</li>
+        <li>Vor Operationen / Zahnarzt: Cardio Protection, OPC & Curcumin 2 Wochen vorher absetzen (Blutverdünner-Stack)</li>
+        <li>Blutbild empfohlen: Vitamin D-Spiegel, Zink, Magnesium prüfen lassen</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SUPPLEMENT DETAILS -->
+  <div class="supplements-header">
+    <p class="section-label">Supplement-Lexikon</p>
+    <h2>Wirkstoffe & Evidenz</h2>
+  </div>
+
+  <div class="supplement-cards">
+
+    <!-- 1. ALL IN ONE -->
+    <div class="supp-card" onclick="toggle(this)">
+      <div class="supp-card-header">
+        <div class="supp-icon" style="background:rgba(232,197,71,0.1);">🧬</div>
+        <div class="supp-card-meta">
+          <div class="supp-card-title">All In One</div>
+          <div class="supp-card-tagline">Vollspektrum-Multivitamin mit Pflanzenstoffen & Adaptogen</div>
+          <div class="supp-card-tags">
+            <span class="tag tag-morning">Morgens</span>
+          </div>
+        </div>
+        <div class="supp-chevron">▾</div>
+      </div>
+      <div class="supp-card-body">
+        <div class="supp-card-inner">
+          <div class="info-block">
+            <h4>Wirkung</h4>
+            <p>Deckt den Tagesbedarf an Vitaminen und Mineralstoffen ab. Enthält zusätzlich pflanzliche Extrakte wie Rhodiola (Fokus & Stressresistenz morgens), Alpha-Liponsäure (universelles Antioxidans), Bromelain (Entzündungshemmung, verbessert Curcumin-Absorption) und CoQ10 (Mitochondrien-Energie).</p>
+            <div class="evidence-bar">
+              <div class="evidence-bar-label"><span>Evidenzqualität</span><span>Hoch</span></div>
+              <div class="evidence-bar-track"><div class="evidence-bar-fill" style="width:85%"></div></div>
+            </div>
+          </div>
+          <div class="info-block">
+            <h4>Schlüssel-Wirkstoffe (pro Tag / 3 Kap.)</h4>
+            <ul class="ingredient-list">
+              <li><span>Vitamin C</span><span>600 mg</span></li>
+              <li><span>Vitamin D</span><span>5,1 μg</span></li>
+              <li><span>Vitamin K</span><span>99 μg</span></li>
+              <li><span>Zink</span><span>25 mg</span></li>
+              <li><span>Magnesium</span><span>100 mg</span></li>
+              <li><span>CoQ10</span><span>49,8 mg</span></li>
+              <li><span>Alpha-Liponsäure</span><span>100 mg</span></li>
+              <li><span>Bromelain</span><span>99,6 mg</span></li>
+              <li><span>Rhodiola-Extrakt</span><span>80 mg</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. OPC -->
+    <div class="supp-card" onclick="toggle(this)">
+      <div class="supp-card-header">
+        <div class="supp-icon" style="background:rgba(150,80,180,0.12);">🍇</div>
+        <div class="supp-card-meta">
+          <div class="supp-card-title">OPC – Traubenkernextrakt</div>
+          <div class="supp-card-tagline">Stärkstes pflanzliches Antioxidans · Gefäß- & Zellschutz</div>
+          <div class="supp-card-tags">
+            <span class="tag tag-morning">Morgens</span>
+          </div>
+        </div>
+        <div class="supp-chevron">▾</div>
+      </div>
+      <div class="supp-card-body">
+        <div class="supp-card-inner">
+          <div class="info-block">
+            <h4>Wirkung</h4>
+            <p>OPC (Oligomere Proanthocyanidine) neutralisiert freie Radikale mit bis zu 50-facher Stärke von Vitamin C. Unterstützt Gefäßelastizität, wirkt entzündungshemmend und fördert Kollagenproduktion. Studien zeigen Verbesserung der Gefäßsteifigkeit bei Bluthochdruck. Wirkt synergistisch mit Vitamin C (gegenseitige Regeneration).</p>
+            <div class="evidence-bar">
+              <div class="evidence-bar-label"><span>Evidenzqualität</span><span>Moderat</span></div>
+              <div class="evidence-bar-track"><div class="evidence-bar-fill" style="width:60%"></div></div>
+            </div>
+          </div>
+          <div class="info-block">
+            <h4>Wirkstoffe (1 Kapsel / Tag)</h4>
+            <ul class="ingredient-list">
+              <li><span>Traubenkernextrakt</span><span>500 mg</span></li>
+              <li><span>Proanthocyanidine</span><span>475 mg</span></li>
+              <li><span>OPC (oligomer)</span><span>300 mg</span></li>
+              <li><span>Resveratrol</span><span>2,5 mg ⚠</span></li>
+            </ul>
+            <p style="font-size:12px;color:var(--text-dim);margin-top:10px;">⚠ Resveratrol-Dosis zu gering für messbaren Effekt (Wirkdosis: ≥150 mg)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. CARDIO PROTECTION -->
+    <div class="supp-card" onclick="toggle(this)">
+      <div class="supp-card-header">
+        <div class="supp-icon" style="background:rgba(224,80,80,0.12);">❤️</div>
+        <div class="supp-card-meta">
+          <div class="supp-card-title">Cardio Protection</div>
+          <div class="supp-card-tagline">Gefäßschutz · Venentonus · Blutviskosität · Herzmuskel</div>
+          <div class="supp-card-tags">
+            <span class="tag tag-morning">2× Morgens</span>
+            <span class="tag tag-evening">1× Abends</span>
+            <span class="tag tag-warn">Blutverdünner</span>
+          </div>
+        </div>
+        <div class="supp-chevron">▾</div>
+      </div>
+      <div class="supp-card-body">
+        <div class="supp-card-inner">
+          <div class="info-block">
+            <h4>Wirkung</h4>
+            <p><strong style="color:var(--text);">Aescin (Rosskastanie)</strong> – dichtet Gefäßwände ab, reduziert Ödeme & Venenschwäche. Klinisch am besten belegt in diesem Produkt – vergleichbar mit Kompressionsstrümpfen in Studien.<br /><br /><strong style="color:var(--text);">Nattokinase</strong> – fibrinolytisches Enzym, löst Blutgerinnsel auf, verbessert Blutfluss. Cave: antagonistisch zu Vitamin K2.<br /><br /><strong style="color:var(--text);">CoQ10</strong> – essentiell für Energieproduktion in Herzmuskelzellen, Mitochondrien-Cofaktor.</p>
+            <div class="evidence-bar">
+              <div class="evidence-bar-label"><span>Evidenzqualität (Aescin)</span><span>Hoch</span></div>
+              <div class="evidence-bar-track"><div class="evidence-bar-fill" style="width:80%"></div></div>
+            </div>
+          </div>
+          <div class="info-block">
+            <h4>Wirkstoffe (3 Kap. / Tag)</h4>
+            <ul class="ingredient-list">
+              <li><span>Rosskastanienextrakt</span><span>399 mg</span></li>
+              <li><span>Aescin</span><span>80 mg ✓</span></li>
+              <li><span>Nattokinase</span><span>100 mg</span></li>
+              <li><span>CoQ10</span><span>100 mg ✓</span></li>
+              <li><span>Terminalia arjuna</span><span>~400 mg</span></li>
+              <li><span>Mäusedornextrakt</span><span>200 mg</span></li>
+              <li><span>Weißdorn-Flavonoide</span><span>1 mg ⚠</span></li>
+            </ul>
+            <p style="font-size:12px;color:var(--text-dim);margin-top:10px;">⚠ Weißdorn-Dosis ohne messbaren Effekt</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. CURCUMIN -->
+    <div class="supp-card" onclick="toggle(this)">
+      <div class="supp-card-header">
+        <div class="supp-icon" style="background:rgba(255,160,50,0.12);">🌿</div>
+        <div class="supp-card-meta">
+          <div class="supp-card-title">Curcumin NovaSol®</div>
+          <div class="supp-card-tagline">Systemische Entzündungshemmung · Mizellen-Formulierung</div>
+          <div class="supp-card-tags">
+            <span class="tag tag-morning">Morgens</span>
+            <span class="tag tag-warn">Blutverdünner</span>
+          </div>
+        </div>
+        <div class="supp-chevron">▾</div>
+      </div>
+      <div class="supp-card-body">
+        <div class="supp-card-inner">
+          <div class="info-block">
+            <h4>Wirkung</h4>
+            <p>Curcumin hemmt NF-κB und COX-2 – zentrale Entzündungswege im Körper. Das Hauptproblem von Curcumin ist die sehr geringe Bioverfügbarkeit (~1%). Die NovaSol® Mizellen-Technologie erhöht die Absorption deutlich (bis zu 185× gegenüber Standard-Curcumin). Synergiert stark mit Bromelain (im All In One) – Bromelain erhöht die Curcumin-Resorption zusätzlich.</p>
+            <div class="evidence-bar">
+              <div class="evidence-bar-label"><span>Evidenzqualität</span><span>Moderat–Hoch</span></div>
+              <div class="evidence-bar-track"><div class="evidence-bar-fill" style="width:68%"></div></div>
+            </div>
+          </div>
+          <div class="info-block">
+            <h4>Wirkstoffe (1 Kapsel / Tag)</h4>
+            <ul class="ingredient-list">
+              <li><span>Curcumin-Mizellenmix</span><span>500 mg</span></li>
+              <li><span>Curcumin (aktiv)</span><span>25 mg</span></li>
+              <li><span>Vitamin D</span><span>7 μg</span></li>
+              <li><span>Vitamin C</span><span>40 mg</span></li>
+            </ul>
+            <p style="font-size:12px;color:var(--text-dim);margin-top:10px;">✓ Mizellenform = entscheidend. Standard-Curcumin-Kapseln wären wirkungslos.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. VITAMIN D + K2 -->
+    <div class="supp-card" onclick="toggle(this)">
+      <div class="supp-card-header">
+        <div class="supp-icon" style="background:rgba(255,200,50,0.12);">☀</div>
+        <div class="supp-card-meta">
+          <div class="supp-card-title">Vitamin D + K2</div>
+          <div class="supp-card-tagline">Immunsystem · Knochenstruktur · Calcium-Steuerung</div>
+          <div class="supp-card-tags">
+            <span class="tag tag-morning">Morgens</span>
+            <span class="tag tag-warn">Jeden 2. Tag!</span>
+          </div>
+        </div>
+        <div class="supp-chevron">▾</div>
+      </div>
+      <div class="supp-card-body">
+        <div class="supp-card-inner">
+          <div class="info-block">
+            <h4>Wirkung</h4>
+            <p><strong style="color:var(--text);">Vitamin D3</strong> – Hormonähnliches Vitamin. Reguliert Calciumaufnahme, Immunfunktion, Genexpression. In Deutschland hat ~80% der Bevölkerung im Winter einen Mangel.<br /><br /><strong style="color:var(--text);">Vitamin K2 (MK-7)</strong> – Dirigiert aufgenommenes Calcium zu Knochen (statt Arterien). Sinvoll gemeinsam mit Vitamin D. Cave: K2 hat gerinnungsfördernde Wirkung – antagonistisch zu Nattokinase.</p>
+            <div class="evidence-bar">
+              <div class="evidence-bar-label"><span>Evidenzqualität</span><span>Sehr hoch</span></div>
+              <div class="evidence-bar-track"><div class="evidence-bar-fill" style="width:92%"></div></div>
+            </div>
+          </div>
+          <div class="info-block">
+            <h4>Wirkstoffe (1 Kapsel)</h4>
+            <ul class="ingredient-list">
+              <li><span>Vitamin D3</span><span>140 μg (5.600 IU)</span></li>
+              <li><span>Vitamin K2 (MK-7)</span><span>200 μg</span></li>
+            </ul>
+            <p style="font-size:12px;color:var(--warn);margin-top:10px;line-height:1.5;">⚠ 140μg überschreitet den EU-UL (100μg). Nur jeden zweiten Tag einnehmen → durchschnittlich ~72μg/Tag. Idealerweise Blutspiegel testen lassen.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. ASHWAGANDHA -->
+    <div class="supp-card" onclick="toggle(this)">
+      <div class="supp-card-header">
+        <div class="supp-icon" style="background:rgba(126,184,164,0.12);">🧘</div>
+        <div class="supp-card-meta">
+          <div class="supp-card-title">Ashwagandha KSM-66®</div>
+          <div class="supp-card-tagline">Cortisol-Reduktion · Stressresilienz · Schlafqualität</div>
+          <div class="supp-card-tags">
+            <span class="tag tag-evening">Abends</span>
+          </div>
+        </div>
+        <div class="supp-chevron">▾</div>
+      </div>
+      <div class="supp-card-body">
+        <div class="supp-card-inner">
+          <div class="info-block">
+            <h4>Wirkung</h4>
+            <p>KSM-66® ist der am besten klinisch getestete Ashwagandha-Extrakt. In randomisierten Doppelblindstudien senkte er Cortisol um durchschnittlich 27–30% und verbesserte subjektiven Stress signifikant. Wirkt beruhigend über GABA-Rezeptoren – daher abends optimal. Ergänzt Rhodiola (im All In One morgens) ideal: Rhodiola aktiviert, Ashwagandha beruhigt.</p>
+            <div class="evidence-bar">
+              <div class="evidence-bar-label"><span>Evidenzqualität</span><span>Hoch</span></div>
+              <div class="evidence-bar-track"><div class="evidence-bar-fill" style="width:82%"></div></div>
+            </div>
+          </div>
+          <div class="info-block">
+            <h4>Wirkstoffe (1 Kapsel / Tag)</h4>
+            <ul class="ingredient-list">
+              <li><span>KSM-66® Extrakt</span><span>500 mg</span></li>
+              <li><span>Withanolide</span><span>25 mg</span></li>
+            </ul>
+            <p style="font-size:12px;color:var(--text-dim);margin-top:10px;">✓ 500mg KSM-66 ist die in Studien am häufigsten verwendete Dosis. Korrekt dosiert.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. MAGNESIUM BISGLYCINAT -->
+    <div class="supp-card" onclick="toggle(this)">
+      <div class="supp-card-header">
+        <div class="supp-icon" style="background:rgba(100,150,220,0.12);">💤</div>
+        <div class="supp-card-meta">
+          <div class="supp-card-title">Magnesium Bisglycinat</div>
+          <div class="supp-card-tagline">Muskelentspannung · Nervenberuhigung · Schlaf</div>
+          <div class="supp-card-tags">
+            <span class="tag tag-evening">Abends · 1 Kapsel</span>
+            <span class="tag tag-warn">Reduziert (war 2 Kap.)</span>
+          </div>
+        </div>
+        <div class="supp-chevron">▾</div>
+      </div>
+      <div class="supp-card-body">
+        <div class="supp-card-inner">
+          <div class="info-block">
+            <h4>Wirkung</h4>
+            <p>Magnesium ist Cofaktor für über 300 Enzymreaktionen. Bisglycinat-Form hat die beste Magenverträglichkeit und Bioverfügbarkeit aller Magnesiumformen. Wichtig für Muskelfunktion, Nervenleitung und Schlafqualität (moduliert NMDA-Rezeptoren). Kombiniert mit Sleep & Recovery auf 1 Kapsel reduziert – sonst zu viel supplementales Magnesium gesamt.</p>
+            <div class="evidence-bar">
+              <div class="evidence-bar-label"><span>Evidenzqualität</span><span>Sehr hoch</span></div>
+              <div class="evidence-bar-track"><div class="evidence-bar-fill" style="width:90%"></div></div>
+            </div>
+          </div>
+          <div class="info-block">
+            <h4>Wirkstoffe (1 Kap. / Tag – angepasst)</h4>
+            <ul class="ingredient-list">
+              <li><span>Magnesium (elementar)</span><span>150 mg</span></li>
+              <li><span>Form</span><span>Bisglycinat</span></li>
+            </ul>
+            <p style="font-size:12px;color:var(--text-dim);margin-top:10px;">Gesamt-Magnesium supplemental: ~450mg (All In One 100mg + Mg-Bisglycinat 150mg + Sleep&Recovery 200mg)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. SLEEP & RECOVERY -->
+    <div class="supp-card" onclick="toggle(this)">
+      <div class="supp-card-header">
+        <div class="supp-icon" style="background:rgba(126,184,164,0.12);">🌙</div>
+        <div class="supp-card-meta">
+          <div class="supp-card-title">Sleep & Recovery</div>
+          <div class="supp-card-tagline">Nachtregeneration · Zink & Magnesium · Muskelerhalt</div>
+          <div class="supp-card-tags">
+            <span class="tag tag-evening">Abends · 2 Kapseln</span>
+            <span class="tag tag-warn">Reduziert (war 3 Kap.)</span>
+          </div>
+        </div>
+        <div class="supp-chevron">▾</div>
+      </div>
+      <div class="supp-card-body">
+        <div class="supp-card-inner">
+          <div class="info-block">
+            <h4>Wirkung</h4>
+            <p>Klassische ZMA-ähnliche Formel (Zink + Magnesium) für nächtliche Regeneration. Zink ist wichtig für Testosteronstoffwechsel, Immunfunktion und Proteinbiosynthese. Magnesium fördert Tiefschlaf. Auf 2 Kapseln reduziert um Zink-Gesamtdosis zu kontrollieren – in Kombination mit All In One (25mg Zink) sonst 45mg/Tag, was über dem EU-UL liegt.</p>
+            <div class="evidence-bar">
+              <div class="evidence-bar-label"><span>Evidenzqualität</span><span>Moderat</span></div>
+              <div class="evidence-bar-track"><div class="evidence-bar-fill" style="width:65%"></div></div>
+            </div>
+          </div>
+          <div class="info-block">
+            <h4>Wirkstoffe (2 Kap. / Tag – angepasst)</h4>
+            <ul class="ingredient-list">
+              <li><span>Magnesium</span><span>200 mg</span></li>
+              <li><span>Zink</span><span>13,3 mg</span></li>
+            </ul>
+            <p style="font-size:12px;color:var(--text-dim);margin-top:10px;">Gesamt-Zink: 25mg (All In One) + 13,3mg = 38,3mg/Tag. Leicht über UL (25mg), bei Normaldosierung akzeptabel.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SYNERGY TABLE -->
+  <div class="divider"></div>
+
+  <p class="section-label">Synergien & Konflikte</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;animation:fadeUp 0.6s ease 0.9s both;">
+
+    <div style="background:rgba(126,184,164,0.06);border:1px solid rgba(126,184,164,0.15);border-radius:16px;padding:24px;">
+      <p style="font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--evening);margin-bottom:16px;">✓ Positive Synergien</p>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="font-size:13px;color:var(--text-muted);line-height:1.5;"><span style="color:var(--text);font-weight:500;">Bromelain + Curcumin</span><br>Bromelain steigert Curcumin-Resorption signifikant</div>
+        <div style="font-size:13px;color:var(--text-muted);line-height:1.5;"><span style="color:var(--text);font-weight:500;">Vitamin C + OPC</span><br>Gegenseitige antioxidative Regeneration</div>
+        <div style="font-size:13px;color:var(--text-muted);line-height:1.5;"><span style="color:var(--text);font-weight:500;">Rhodiola (morgens) + Ashwagandha (abends)</span><br>Komplementäre Adaptogene – aktivierend / beruhigend</div>
+        <div style="font-size:13px;color:var(--text-muted);line-height:1.5;"><span style="color:var(--text);font-weight:500;">Vitamin D + K2</span><br>K2 dirigiert Calcium zu Knochen statt Arterien</div>
+        <div style="font-size:13px;color:var(--text-muted);line-height:1.5;"><span style="color:var(--text);font-weight:500;">CoQ10 gesamt ~150mg</span><br>All In One + Cardio Protection = sinnvolle kardiovaskuläre Dosis</div>
+      </div>
+    </div>
+
+    <div style="background:rgba(224,123,84,0.06);border:1px solid rgba(224,123,84,0.15);border-radius:16px;padding:24px;">
+      <p style="font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--warn);margin-bottom:16px;">⚠ Konflikte / Beachten</p>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="font-size:13px;color:var(--text-muted);line-height:1.5;"><span style="color:var(--text);font-weight:500;">Nattokinase vs. Vitamin K2</span><br>Blutverdünnend vs. gerinnungsfördernd – heben sich teils auf. Zeitlich trennen (K2 morgens, Nattokinase abends).</div>
+        <div style="font-size:13px;color:var(--text-muted);line-height:1.5;"><span style="color:var(--text);font-weight:500;">5× Blutverdünner gleichzeitig</span><br>Nattokinase + Aescin + Bromelain + OPC + Curcumin. Kein akutes Risiko, aber vor OP 2 Wochen absetzen.</div>
+        <div style="font-size:13px;color:var(--text-muted);line-height:1.5;"><span style="color:var(--text);font-weight:500;">Zink 38mg > EU-UL (25mg)</span><br>Langfristig Kupferstatus beobachten. Kupfer im All In One (2mg) gleicht teilweise aus.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>Erstellt auf Basis von Wirkstoffrecherche · Keine medizinische Beratung<br />
+    <strong>Empfehlung:</strong> Vitamin D-Spiegel, Zink & Magnesium im Blut testen lassen für präzise individuelle Dosierung.</p>
+  </footer>
+
+</div>
+
+<script>
+  function toggle(card) {
+    const isOpen = card.classList.contains('open');
+    document.querySelectorAll('.supp-card.open').forEach(c => c.classList.remove('open'));
+    if (!isOpen) card.classList.add('open');
+  }
+</script>
+
+<div style="max-width:900px;margin:60px auto 0;padding:0 24px 80px;text-align:center;">
+  <p style="font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#4a5450;margin-bottom:20px;">Diese Seite scannen</p>
+  <div id="qrcode" style="display:inline-block;background:#fff;padding:16px;border-radius:12px;"></div>
+  <p style="font-family:'DM Sans',sans-serif;font-size:12px;color:#4a5450;margin-top:14px;">lukasjaer.github.io/supplement-plan</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  new QRCode(document.getElementById("qrcode"), {
+    text: "https://lukasjaer.github.io/supplement-plan/",
+    width: 160,
+    height: 160,
+    colorDark: "#111",
+    colorLight: "#fff",
+    correctLevel: QRCode.CorrectLevel.M
+  });
+</script>
+
+</body>
+</html>
